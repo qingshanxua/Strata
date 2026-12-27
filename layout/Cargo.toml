@@ -1,0 +1,16 @@
+[package]
+name = "layout"
+version = "0.1.0"
+edition = "2024"
+description = "Bounded partition table, volume formatting and recovery tools for Strata"
+publish = false
+
+[dependencies]
+crc32fast = "1.5"
+uuid = { version = "1", features = ["v4"] }
+fatfs = { version = "0.3.6", default-features = false, features = ["std", "alloc", "chrono"] }
+ferrosys = { version = "=0.10.1", default-features = false, features = ["fat", "exfat", "ext", "btrfs"] }
+
+rust-fs-ntfs = "=0.13.0"
+rust-fs-exfat = "=0.4.0"
+rust-fs-core = "=0.5.2"

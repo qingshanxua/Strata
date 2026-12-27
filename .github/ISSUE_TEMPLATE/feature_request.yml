@@ -1,0 +1,11 @@
+name: Feature Request / 功能建议
+description: Suggest an enhancement or new capability / 提交新功能或优化建议
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / 建议内容
+      placeholder: Describe the feature and the problem it solves...
+    validations:
+      required: true

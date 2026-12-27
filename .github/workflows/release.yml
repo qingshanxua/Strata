@@ -1,0 +1,127 @@
+name: Release Strata
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release version tag (e.g. v0.4.0)'
+        required: false
+        default: 'v0.4.0'
+
+permissions:
+  contents: write
+
+jobs:
+  test-core-crates:
+    name: Core Crates (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            layout -> layout/target
+            vdisk -> vdisk/target
+            volumes -> volumes/target
+
+      - name: Test layout crate
+        run: cargo test --release --locked --manifest-path layout/Cargo.toml
+
+      - name: Test vdisk crate
+        run: cargo test --release --locked --manifest-path vdisk/Cargo.toml
+
+      - name: Test volumes crate
+        run: cargo test --release --locked --manifest-path volumes/Cargo.toml
+
+  build-windows:
+    name: Build Windows x64 Portable
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust GNU toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+
+      - name: Cache Cargo build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify MinGW tools
+        shell: pwsh
+        run: |
+          gcc --version
+          windres --version
+
+      - name: Run full Rust test suite
+        shell: pwsh
+        run: |
+          cargo test --release --locked --target x86_64-pc-windows-gnu --all-targets
+
+      - name: Build release binaries
+        shell: pwsh
+        run: |
+          cargo build --release --locked --target x86_64-pc-windows-gnu --bins
+
+      - name: Package portable archive
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } elseif ('${{ inputs.tag }}' -ne '') { '${{ inputs.tag }}' } else { 'v0.4.0' }
+          $stage = Join-Path $PWD "dist\Strata-$tag-win-x64-portable"
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $stage 'docs') -Force | Out-Null
+          Copy-Item "target\x86_64-pc-windows-gnu\release\Strata.exe" $stage
+          Copy-Item "target\x86_64-pc-windows-gnu\release\strata-cli.exe" $stage
+          if (Test-Path "assets\practice.sdi") { Copy-Item "assets\practice.sdi" (Join-Path $stage 'practice.sdi') }
+          Copy-Item "README.md" $stage
+          Copy-Item "CHANGELOG.md" $stage
+          Copy-Item "LICENSE" $stage
+          Copy-Item "docs\THIRD_PARTY.txt" (Join-Path $stage 'docs\THIRD_PARTY.txt')
+          $zip = Join-Path $PWD "dist\Strata-$tag-win-x64-portable.zip"
+          Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          "$hash  Strata-$tag-win-x64-portable.zip" | Out-File -FilePath (Join-Path $PWD "dist\SHA256SUMS.txt") -Encoding ascii -NoNewline
+          Write-Output "VERSION_TAG=$tag" >> $env:GITHUB_OUTPUT
+        id: pkg
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: strata-windows-x64
+          path: |
+            dist/Strata-*-win-x64-portable.zip
+            dist/SHA256SUMS.txt
+
+  release:
+    name: Publish GitHub Release
+    needs: [test-core-crates, build-windows]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: strata-windows-x64
+          path: release-assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/*.zip
+            release-assets/SHA256SUMS.txt

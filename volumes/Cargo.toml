@@ -1,0 +1,10 @@
+[package]
+name = "volumes"
+version = "0.1.0"
+edition = "2021"
+description = "Bounded read-only file-system catalogues, recovery candidates and streaming extraction"
+publish = false
+
+[dependencies]
+encoding_rs = "0.8.35"
+ferrosys = { version = "=0.10.1", default-features = false, features = ["btrfs", "apfs", "zlib", "lzo", "zstd", "lzfse", "lzbitmap"] }

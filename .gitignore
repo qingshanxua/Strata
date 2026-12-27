@@ -1,0 +1,31 @@
+# Rust build artifacts
+/target/
+/layout/target/
+/vdisk/target/
+/volumes/target/
+**/*.rs.bk
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local test fixtures & temporary images
+*.img
+*.vhd
+*.vhdx
+*.vdi
+*.vmdk
+*.qcow2
+*.srs
+*.scan
+*.nscan
+v040-check/
+StrataHistory/
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

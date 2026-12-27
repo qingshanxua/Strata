@@ -1,0 +1,31 @@
+name: Bug Report / 问题反馈
+description: Report a bug or unexpected behavior / 反馈程序故障或异常行为
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version / 软件版本
+      placeholder: e.g. v1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System / 操作系统
+      options:
+        - Windows 11 (x64)
+        - Windows 10 (x64)
+        - Windows (ARM64)
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux (x64)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Steps to Reproduce / 问题描述与复现步骤
+      placeholder: Describe what happened and how to reproduce it...
+    validations:
+      required: true

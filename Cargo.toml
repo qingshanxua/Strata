@@ -1,0 +1,51 @@
+[package]
+name = "strata"
+version = "0.4.0"
+edition = "2024"
+description = "盘序 · 离线磁盘与数据恢复工作台"
+default-run = "Strata"
+
+[[bin]]
+name = "Strata"
+path = "src/main.rs"
+
+[[bin]]
+name = "strata-cli"
+path = "src/cli_main.rs"
+
+[dependencies]
+vdisk = { path="vdisk" }
+layout = { path="layout" }
+volumes = { path="volumes" }
+eframe = { version = "=0.31.1", default-features = false, features = ["default_fonts", "glow"] }
+rfd = "0.15"
+image = {version="0.25",default-features=false,features=["png","jpeg","gif","bmp","webp","tiff","ico"]}
+serde = {version="1",features=["derive"]}
+serde_json = "1"
+sha2 = "0.10"
+crc32fast = "1"
+flate2 = "1"
+memchr = "2"
+aho-corasick = "1"
+anyhow = "1"
+tempfile = "3"
+chrono = {version="0.4", default-features=false, features=["clock"]}
+uuid = { version = "1", features = ["v4"] }
+windows-sys = {version="0.61",features=["Win32_Foundation","Win32_Storage_FileSystem","Win32_System_IO","Win32_System_Ioctl","Win32_System_SystemInformation","Win32_UI_Shell","Win32_UI_WindowsAndMessaging","Win32_UI_HiDpi","Win32_Security","Win32_System_Threading","Win32_System_Com","Win32_System_Memory","Win32_Devices_DeviceAndDriverInstallation","Win32_Devices_Properties","Win32_Storage_Vhd"]}
+windows = { version = "0.62", features = ["Data_Pdf","Storage_Streams","Foundation","Storage","Storage_FileProperties","Graphics_Imaging","Win32_Graphics_Direct3D11","Win32_System_WinRT","Win32_Globalization","Win32_Media_MediaFoundation","Win32_System_Com_StructuredStorage","Win32_System_Variant","Win32_System_LibraryLoader","Media_Core","Media_Playback"] }
+quick-xml = "0.41"
+zip = {version="4", default-features=false, features=["deflate-flate2"]}
+encoding_rs = "0.8"
+rustls = { version = "=0.23.49", default-features = false, features = ["std","ring"] }
+rcgen = {version="=0.14.12",default-features=false,features=["ring"]}
+base64 = "=0.22.1"
+getrandom = "=0.4.3"
+zeroize = "=1.9.2"
+subtle = "=2.6.1"
+
+[profile.release]
+opt-level = 3
+strip = "symbols"
+
+[profile.dev]
+debug = 0
